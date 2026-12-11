@@ -1,0 +1,29 @@
+@PACKAGE_INIT@
+
+# Components: Client, Server, Cursor, Egl (the libraries) and Scanner (the wayland-scanner executable).
+
+include(CMakeFindDependencyMacro)
+
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/WaylandFindLibffi.cmake")
+    # The libraries link libffi privately; static builds pass it on to consumers.
+    find_dependency(Threads)
+    include("${CMAKE_CURRENT_LIST_DIR}/WaylandFindLibffi.cmake")
+    if(NOT Wayland_LIBFFI_FOUND)
+        set(Wayland_FOUND FALSE)
+        set(Wayland_NOT_FOUND_MESSAGE "Wayland requires libffi")
+        return()
+    endif()
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/WaylandTargets.cmake")
+
+foreach(_wayland_component IN ITEMS Client Server Cursor Egl Scanner)
+    if(TARGET Wayland::${_wayland_component})
+        set(Wayland_${_wayland_component}_FOUND TRUE)
+    else()
+        set(Wayland_${_wayland_component}_FOUND FALSE)
+    endif()
+endforeach()
+unset(_wayland_component)
+
+check_required_components(Wayland)
